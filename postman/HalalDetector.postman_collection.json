@@ -1,0 +1,790 @@
+{
+  "info": {
+    "name": "Halal Detector API",
+    "description": "Dokumentasi endpoint backend Halal Detector. Jalankan \"Login\" dulu: access_token dan refresh_token otomatis tersimpan di variabel koleksi.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "refresh_token",
+      "value": ""
+    },
+    {
+      "key": "scan_id",
+      "value": ""
+    },
+    {
+      "key": "avoided_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tasya Maulida Putri\",\n  \"email\": \"tasya@example.com\",\n  \"password\": \"rahasia123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "if (data && data.access_token) {",
+                  "  pm.collectionVariables.set(\"access_token\", data.access_token);",
+                  "  pm.collectionVariables.set(\"refresh_token\", data.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tasya@example.com\",\n  \"password\": \"rahasia123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json().data;",
+                  "if (data && data.access_token) {",
+                  "  pm.collectionVariables.set(\"access_token\", data.access_token);",
+                  "  pm.collectionVariables.set(\"refresh_token\", data.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/refresh",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "refresh"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Profil (Me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analisis",
+      "item": [
+        {
+          "name": "Analisis Komposisi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ocr_text\": \"Komposisi: Gula, sirup glukosa, gelatin, pewarna E120, whey\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/analyze",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "analyze"
+              ]
+            },
+            "description": "Menganalisis bahan dengan Gemini API. Hasil tidak disimpan; simpan lewat POST /scans."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Riwayat Scan & Favorit",
+      "item": [
+        {
+          "name": "Simpan Hasil Scan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"scan_id\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_name\": \"Permen Kenyal Stroberi\",\n  \"brand\": \"Manisku\",\n  \"category\": \"makanan\",\n  \"image_path\": \"/data/user/0/com.halaldetector/files/scans/scan_20261216_101500.jpg\",\n  \"ocr_text\": \"Komposisi: Gula, sirup glukosa, gelatin, pewarna E120, whey\",\n  \"note\": null,\n  \"is_favorite\": false,\n  \"details\": [\n    {\n      \"ingredient_name\": \"gula\",\n      \"status\": \"halal\",\n      \"explanation\": \"Gula berasal dari tebu atau bit.\",\n      \"is_avoided\": false,\n      \"avoid_reason\": null\n    },\n    {\n      \"ingredient_name\": \"gelatin\",\n      \"status\": \"syubhat\",\n      \"explanation\": \"Gelatin bisa berasal dari sapi atau babi; sumber tidak disebutkan.\",\n      \"is_avoided\": false,\n      \"avoid_reason\": null\n    },\n    {\n      \"ingredient_name\": \"e120 (karmin)\",\n      \"status\": \"halal\",\n      \"explanation\": \"Karmin berasal dari serangga cochineal.\",\n      \"is_avoided\": false,\n      \"avoid_reason\": null\n    },\n    {\n      \"ingredient_name\": \"whey\",\n      \"status\": \"syubhat\",\n      \"explanation\": \"Whey adalah produk susu; enzim pembuatnya perlu dicek.\",\n      \"is_avoided\": true,\n      \"avoid_reason\": \"Turunan susu (alergi)\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/scans",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "scans"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Daftar Riwayat",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/scans?search=&status=&page=1&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "scans"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cari Riwayat",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/scans?search=permen&status=syubhat",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "scans"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "permen"
+                },
+                {
+                  "key": "status",
+                  "value": "syubhat"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail Riwayat",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/scans/{{scan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "scans",
+                "{{scan_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ubah Data Riwayat",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_name\": \"Permen Kenyal Anggur\",\n  \"brand\": \"Manisku\",\n  \"category\": \"makanan\",\n  \"note\": \"Cek logo halal\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/scans/{{scan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "scans",
+                "{{scan_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tandai Favorit",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_favorite\": true,\n  \"note\": \"Sering dibeli\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/scans/{{scan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "scans",
+                "{{scan_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Daftar Favorit",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/scans?favorite=true&search=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "scans"
+              ],
+              "query": [
+                {
+                  "key": "favorite",
+                  "value": "true"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ubah Catatan Favorit",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": \"Beli yang varian anggur\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/scans/{{scan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "scans",
+                "{{scan_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Hapus dari Favorit",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_favorite\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/scans/{{scan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "scans",
+                "{{scan_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Hapus Riwayat",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/scans/{{scan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "scans",
+                "{{scan_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Hapus Banyak Riwayat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ids\": [\n    1,\n    2,\n    3\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/scans/bulk-delete",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "scans",
+                "bulk-delete"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bahan Dihindari",
+      "item": [
+        {
+          "name": "Tambah Bahan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"avoided_id\", pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"susu\",\n  \"reason\": \"alergi\",\n  \"note\": \"Alergi laktosa\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/avoided-ingredients",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "avoided-ingredients"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Daftar Bahan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/avoided-ingredients?search=&active=&page=1&limit=20",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "avoided-ingredients"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "active",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cari Bahan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/avoided-ingredients?search=su",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "avoided-ingredients"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "su"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail Bahan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/avoided-ingredients/{{avoided_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "avoided-ingredients",
+                "{{avoided_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ubah Bahan",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"susu sapi\",\n  \"reason\": \"alergi\",\n  \"note\": \"Termasuk keju\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/avoided-ingredients/{{avoided_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "avoided-ingredients",
+                "{{avoided_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Nonaktifkan Bahan",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/avoided-ingredients/{{avoided_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "avoided-ingredients",
+                "{{avoided_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Hapus Bahan",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/avoided-ingredients/{{avoided_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "avoided-ingredients",
+                "{{avoided_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
